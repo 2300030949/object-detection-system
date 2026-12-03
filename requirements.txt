@@ -1,0 +1,12 @@
+flask==3.0.3
+werkzeug==3.0.3
+ultralytics==8.3.28
+opencv-python==4.10.0.84
+numpy>=1.26.4,<2.2
+pillow==10.4.0
+
+# IMPORTANT (Windows users):
+# Use Python 3.11 or 3.12. Python 3.13/3.14 do not yet have prebuilt
+# wheels for numpy/opencv/torch on many systems, which forces pip to
+# compile from source and fails without Visual Studio Build Tools.
+# Check your version with: python --version

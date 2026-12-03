@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Detection Result - AI Object Detection System{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="bi bi-check-circle-fill text-success"></i> Detection Result</h3>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card p-3 text-center">
+      {% set out_filename = detection.output_path.split('/')[-1].split('\\')[-1] %}
+      {% if detection.detection_type == 'video' %}
+        <video controls class="result-media rounded-3">
+          <source src="{{ url_for('serve_output_video', filename=out_filename) }}" type="video/mp4">
+        </video>
+      {% else %}
+        <img src="{{ url_for('serve_output_image', filename=out_filename) }}" class="result-media rounded-3" alt="Detection result">
+      {% endif %}
+
+      <a href="{{ url_for('download_result', detection_type=detection.detection_type, filename=out_filename) }}"
+         class="btn btn-primary mt-3">
+        <i class="bi bi-download"></i> Download Result
+      </a>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card p-3 mb-3">
+      <h5 class="fw-bold mb-3"><i class="bi bi-info-circle"></i> Detection Summary</h5>
+      <table class="table table-sm">
+        <tr><td class="text-secondary">File Name</td><td class="fw-semibold">{{ detection.file_name }}</td></tr>
+        <tr><td class="text-secondary">Type</td><td class="fw-semibold text-capitalize">{{ detection.detection_type }}</td></tr>
+        <tr><td class="text-secondary">Objects Found</td><td class="fw-semibold">{{ detection.object_count }}</td></tr>
+        <tr><td class="text-secondary">Avg Accuracy</td><td class="fw-semibold">{{ (detection.avg_confidence * 100) | round(1) }}%</td></tr>
+        <tr><td class="text-secondary">Date</td><td class="fw-semibold">{{ detection.detection_date }}</td></tr>
+      </table>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <h5 class="fw-bold mb-3"><i class="bi bi-bullseye"></i> Accuracy Report
+        <span class="badge bg-{{ accuracy.grade_color }} float-end">{{ accuracy.grade }}</span>
+      </h5>
+      {% if accuracy.count %}
+      <div class="text-center mb-3">
+        <div class="display-6 fw-bold text-{{ accuracy.grade_color }}">{{ (accuracy.avg * 100) | round(1) }}%</div>
+        <div class="text-secondary small">
+          Overall {{ detection.detection_type }} accuracy across {{ accuracy.count }} detection{{ 's' if accuracy.count != 1 }}
+        </div>
+      </div>
+      <div class="progress mb-3" style="height: 10px;">
+        <div class="progress-bar bg-{{ accuracy.grade_color }}" style="width: {{ (accuracy.avg * 100) | round(1) }}%"></div>
+      </div>
+      <div class="d-flex justify-content-between small mb-3">
+        <span class="text-secondary">Lowest: <b>{{ (accuracy.min * 100) | round(1) }}%</b></span>
+        <span class="text-secondary">Highest: <b>{{ (accuracy.max * 100) | round(1) }}%</b></span>
+      </div>
+      <h6 class="fw-semibold small text-uppercase text-secondary">Per class</h6>
+      {% for label, c in accuracy.per_class.items() %}
+      <div class="mb-2">
+        <div class="d-flex justify-content-between small">
+          <span>{{ c.display_name }} <span class="text-secondary">&times;{{ c.count }}</span></span>
+          <span class="fw-semibold">{{ (c.avg * 100) | round(1) }}%</span>
+        </div>
+        <div class="progress" style="height: 6px;">
+          <div class="progress-bar bg-{{ c.grade_color }}" style="width: {{ (c.avg * 100) | round(1) }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+      <p class="text-secondary small mt-3 mb-0">
+        Accuracy = the model's confidence in each detection. Excellent &ge; 80%, Good &ge; 60%, Fair &ge; 40%.
+      </p>
+      {% else %}
+      <p class="text-secondary small mb-0">No detections, so no accuracy to report.</p>
+      {% endif %}
+    </div>
+
+    <div class="card p-3">
+      <h5 class="fw-bold mb-3"><i class="bi bi-bounding-box"></i> Detected Objects</h5>
+      {% if objects %}
+        {% for obj in objects %}
+        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+          <span><i class="bi bi-tag-fill text-primary"></i> {{ obj.display_name or (display_names.get(obj.label, obj.label)) }}</span>
+          <span class="badge bg-success">{{ (obj.confidence * 100) | round(1) }}%</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-secondary small mb-0">No target objects (laptop / mobile phone / water bottle) detected.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
